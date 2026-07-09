@@ -1,0 +1,11 @@
+apiVersion: v1
+kind: Pod
+metadata:
+  name: broken
+  namespace: webapp
+  labels:
+    app: broken
+spec:
+  containers:
+    - name: broken
+      image: nginx:1.27-albine
