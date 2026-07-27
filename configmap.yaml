@@ -1,0 +1,12 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: webapp-config
+  namespace: webapp
+data:
+  APP_VERSION: "3.0"
+  APP_GREETING: "hello from a configmap"
+  app.conf: |
+    # webapp-api settings
+    log_level = info
+    max_connections = 100

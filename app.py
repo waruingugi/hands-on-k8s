@@ -8,6 +8,7 @@ def home():
     return jsonify(
         message="webapp-api is alive",
         version=os.environ.get("APP_VERSION", "1.0"),
+        greeting=os.environ.get("APP_GREETING", "no greeting set"),
         pod=socket.gethostname(),
     )
 

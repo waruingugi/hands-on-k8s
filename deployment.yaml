@@ -17,7 +17,23 @@ spec:
     spec:
       containers:
         - name: webapp-api
-          image: webapp-api:1.0
+          image: webapp-api:1.1
           imagePullPolicy: IfNotPresent
           ports:
             - containerPort: 5000
+          envFrom:
+            - configMapRef:
+                name: webapp-config
+          env:
+            - name: DB_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: webapp-secret
+                  key: DB_PASSWORD
+          volumeMounts:
+            - name: config-volume
+              mountPath: /etc/webapp
+      volumes:
+        - name: config-volume
+          configMap:
+            name: webapp-config
