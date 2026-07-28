@@ -6,6 +6,10 @@ metadata:
 data:
   APP_VERSION: "3.0"
   APP_GREETING: "hello from a configmap"
+  POSTGRES_DB: "webappdb"
+  POSTGRES_USER: "webappuser"
+  REDIS_HOST: "redis"
+  POSTGRES_HOST: "postgres"
   app.conf: |
     # webapp-api settings
     log_level = info

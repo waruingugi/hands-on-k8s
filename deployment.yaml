@@ -15,9 +15,22 @@ spec:
       labels:
         app: webapp
     spec:
+      initContainers:
+        - name: wait-for-postgres
+          image: postgres:16-alpine
+          command:
+            - sh
+            - -c
+            - |
+              until pg_isready -h postgres -p 5432; do
+                echo "waiting for postgres..."
+                sleep 2
+              done
+              echo "postgres is ready"
+
       containers:
         - name: webapp-api
-          image: webapp-api:1.1
+          image: webapp-api:1.2
           imagePullPolicy: IfNotPresent
           ports:
             - containerPort: 5000
