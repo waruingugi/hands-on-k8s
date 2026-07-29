@@ -1,0 +1,28 @@
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: db-migrate-001
+  namespace: webapp
+spec:
+  backoffLimit: 3
+  template:
+    spec:
+      restartPolicy: Never
+      containers:
+        - name: migrate
+          image: postgres:16-alpine
+          env:
+            - name: PGPASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: webapp-secret
+                  key: DB_PASSWORD
+          command:
+            - sh
+            - -c
+            - |
+              psql -h postgres -U webappuser -d webappdb -c \
+              "CREATE TABLE IF NOT EXISTS migrations (id serial PRIMARY KEY, name text, applied_at timestamptz DEFAULT now());"
+              psql -h postgres -U webappuser -d webappdb -c \
+              "INSERT INTO migrations (name) VALUES ('001-create-migrations-table');"
+              echo "migration 001 applied"
