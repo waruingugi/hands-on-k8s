@@ -41,6 +41,22 @@ def deps():
     except Exception as e:
         result["postgres"] = f"error: {e}"
     return jsonify(result)
+@app.route("/ready")
+def ready():
+    # readiness: only "ready" if we can reach Postgres
+    try:
+        import psycopg
+        conn = psycopg.connect(
+            host=os.environ.get("POSTGRES_HOST", "postgres"),
+            dbname=os.environ.get("POSTGRES_DB", "webappdb"),
+            user=os.environ.get("POSTGRES_USER", "webappuser"),
+            password=os.environ.get("DB_PASSWORD", ""),
+            connect_timeout=2,
+        )
+        conn.close()
+        return jsonify(ready=True), 200
+    except Exception as e:
+        return jsonify(ready=False, reason=str(e)), 503
 
 if __name__ == "__main__":
     app.run(host="0.0.0.0", port=5000)

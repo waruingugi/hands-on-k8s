@@ -30,7 +30,7 @@ spec:
 
       containers:
         - name: webapp-api
-          image: webapp-api:1.2
+          image: webapp-api:1.3
           imagePullPolicy: IfNotPresent
           ports:
             - containerPort: 5000
@@ -46,6 +46,27 @@ spec:
           volumeMounts:
             - name: config-volume
               mountPath: /etc/webapp
+          startupProbe:
+            httpGet:
+              path: /healthz
+              port: 5000
+            periodSeconds: 5
+            failureThreshold: 30. # 30 x 5s = up to 150s for startup
+          livenessProbe:
+            httpGet:
+              path: /healthz
+              port: 5000
+            periodSeconds: 10
+            timeoutSeconds: 2
+            failureThreshold: 3
+          readinessProbe:
+            httpGet:
+              path: /ready
+              port: 5000
+            initialDelaySeconds: 3
+            periodSeconds: 5
+            timeoutSeconds: 2
+            failureThreshold: 3
       volumes:
         - name: config-volume
           configMap:
