@@ -1,0 +1,14 @@
+apiVersion: v1
+kind: Pod
+metadata:
+  name: too-big
+  namespace: webapp
+spec:
+  containers:
+    - name: app
+      image: nginx:1.27-alpine
+      resources:
+        requests:
+          memory: "3Gi"  # exceeds the ResourceQuota limit of 2Gi
+        limits:
+          memory: "3Gi"

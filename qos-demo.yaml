@@ -1,0 +1,27 @@
+apiVersion: v1
+kind: Pod
+metadata:
+  name: qos-guaranteed
+  namespace: webapp
+spec:
+  containers:
+    - name: app
+      image: nginx:1.27-alpine
+      resources:
+        requests:
+          cpu: "100m"
+          memory: "64Mi"
+        limits:
+          cpu: "100m"          # equal to request
+          memory: "64Mi"       # equal to request
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: qos-besteffort
+  namespace: webapp
+spec:
+  containers:
+    - name: app
+      image: nginx:1.27-alpine
+      # no resources block at all

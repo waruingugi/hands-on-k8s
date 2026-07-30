@@ -1,0 +1,17 @@
+apiVersion: v1
+kind: LimitRange
+metadata:
+  name: webapp-limits
+  namespace: webapp
+spec:
+  limits:
+    - type: Container
+      default:  # Applied as limit if none is specified in the Pod spec
+        cpu: "250m"
+        memory: "128Mi"
+      defaultRequest:  # Applied as request if none is specified in the Pod spec
+        cpu: "100m"
+        memory: "64Mi"
+      max:
+        cpu: "1"
+        memory: "512Mi"

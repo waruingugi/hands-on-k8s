@@ -1,0 +1,22 @@
+apiVersion: v1
+kind: Pod
+metadata:
+  name: oom-test
+  namespace: webapp
+spec:
+  restartPolicy: Never
+  containers:
+    - name: hog
+      image: python:3.12-alpine
+      command:
+        - python
+        - -c
+        - |
+          print("allocating...", flush=True)
+          x = bytearray(200 * 1024 * 1024)   # try to grab 200Mi
+          print("got it", flush=True)
+      resources:
+        requests:
+          memory: "32Mi"
+        limits:
+          memory: "64Mi"
