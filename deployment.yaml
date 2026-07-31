@@ -6,7 +6,6 @@ metadata:
   labels:
     app: webapp
 spec:
-  replicas: 3
   selector:
     matchLabels:
       app: webapp
