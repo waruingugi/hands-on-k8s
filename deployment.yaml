@@ -6,6 +6,7 @@ metadata:
   labels:
     app: webapp
 spec:
+  # NOTE: no `replicas:` field — the HPA (Module 9) owns the replica count
   selector:
     matchLabels:
       app: webapp
@@ -14,19 +15,15 @@ spec:
       labels:
         app: webapp
     spec:
-      initContainers:
-        - name: wait-for-postgres
-          image: postgres:16-alpine
-          command:
-            - sh
-            - -c
-            - |
-              until pg_isready -h postgres -p 5432; do
-                echo "waiting for postgres..."
-                sleep 2
-              done
-              echo "postgres is ready"
-
+      affinity:
+        podAntiAffinity:
+          preferredDuringSchedulingIgnoredDuringExecution:
+            - weight: 100
+              podAffinityTerm:
+                labelSelector:
+                  matchLabels:
+                    app: webapp
+                topologyKey: kubernetes.io/hostname
       containers:
         - name: webapp-api
           image: webapp-api:1.3
@@ -49,15 +46,12 @@ spec:
             limits:
               cpu: "250m"
               memory: "128Mi"
-          volumeMounts:
-            - name: config-volume
-              mountPath: /etc/webapp
           startupProbe:
             httpGet:
               path: /healthz
               port: 5000
             periodSeconds: 5
-            failureThreshold: 30 # 30 x 5s = up to 150s for startup
+            failureThreshold: 30
           livenessProbe:
             httpGet:
               path: /healthz
@@ -69,10 +63,12 @@ spec:
             httpGet:
               path: /ready
               port: 5000
-            initialDelaySeconds: 3
             periodSeconds: 5
             timeoutSeconds: 2
             failureThreshold: 3
+          volumeMounts:
+            - name: config-volume
+              mountPath: /etc/webapp
       volumes:
         - name: config-volume
           configMap:
