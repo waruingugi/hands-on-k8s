@@ -15,6 +15,11 @@ spec:
       labels:
         app: webapp
     spec:
+      serviceAccountName: webapp-sa
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+        fsGroup: 10001
       affinity:
         podAntiAffinity:
           preferredDuringSchedulingIgnoredDuringExecution:
@@ -26,10 +31,15 @@ spec:
                 topologyKey: kubernetes.io/hostname
       containers:
         - name: webapp-api
-          image: webapp-api:1.3
+          image: webapp-api:1.4
           imagePullPolicy: IfNotPresent
           ports:
             - containerPort: 5000
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
           envFrom:
             - configMapRef:
                 name: webapp-config
@@ -69,7 +79,11 @@ spec:
           volumeMounts:
             - name: config-volume
               mountPath: /etc/webapp
+            - name: tmp
+              mountPath: /tmp # writeable scratch, everything else stays read-only
       volumes:
         - name: config-volume
           configMap:
             name: webapp-config
+        - name: tmp
+          emptyDir: {}
