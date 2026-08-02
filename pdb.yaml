@@ -1,0 +1,10 @@
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: webapp-pdb
+  namespace: webapp
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app: webapp
